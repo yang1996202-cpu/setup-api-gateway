@@ -1,0 +1,10 @@
+{
+  "id": "setup-api-gateway",
+  "name": "setup-api-gateway",
+  "description": "搭建多供应商 LLM API 聚合网关（New API / sub2api），AI 自动完成下载、配置、启动、批量添加供应商",
+  "author": "yang1996202-cpu",
+  "version": "0.2.0",
+  "license": "MIT",
+  "tags": ["api-gateway", "llm", "docker", "openai", "claude", "new-api", "sub2api"],
+  "entry": "SKILL.md"
+}
