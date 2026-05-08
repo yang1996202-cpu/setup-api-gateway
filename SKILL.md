@@ -46,18 +46,70 @@ brew install new-api  # 或下载 release 二进制直接运行
 
 ### sub2api（10 分钟）
 
+**Step 1: 检查 Docker**
+
 ```bash
-# 1. 复制 .env 模板，改端口和密码
-cp examples/sub2api-env.example .env
-
-# 2. 启动（必须 Docker）
-docker compose -f docker-compose.local.yml up -d
-
-# 3. 获取 admin 密码
-docker compose logs sub2api | grep "Admin password"
-
-# 4. 访问 http://localhost:8081
+docker --version
 ```
+
+没装？去 [Docker Desktop 官网](https://www.docker.com/products/docker-desktop) 下载安装。
+
+**Step 2: 准备环境**
+
+```bash
+# 复制 .env 模板
+cp examples/sub2api-env.example .env
+```
+
+打开 `.env` 修改：
+- `SERVER_PORT=8081`（如果被占用换一个）
+- `POSTGRES_PASSWORD=你的强密码`
+- `RUN_MODE=simple`（自用）或 `standard`（商用需计费）
+
+**Step 3: 启动**
+
+```bash
+# 创建数据目录（避免 Docker 以 root 创建导致权限问题）
+mkdir -p data postgres_data redis_data
+
+# 启动
+docker compose -f docker-compose.local.yml up -d
+```
+
+**Step 4: 获取 admin 密码**
+
+```bash
+docker compose logs sub2api | grep "Admin password"
+```
+
+输出示例：`Admin password: abc123xyz`。
+
+**Step 5: 登录后台**
+
+打开 `http://localhost:8081`，用 `admin@sub2api.local` + 日志中的密码登录。
+
+sub2api 默认关闭用户注册，只能用 admin 账户登录。
+
+**Step 6: 批量添加供应商**
+
+和 New API 一样，把清单扔给 AI。格式：
+
+```
+供应商名称：AIGCDesk
+Base URL：https://api.aigcdesk.com
+API Key：sk-xxx
+模型列表：gpt-4o, claude-sonnet-4-6, glm-5
+前缀：aigc-
+特殊要求：无
+```
+
+AI 自动生成 credentials JSON 并写入数据库。
+
+**Step 7: 生成 API Key**
+
+后台 → Tokens → 新建 → 选择分组 → 生成 key。
+
+用户用这个 key 调用你的网关，格式和 OpenAI 完全一样。
 
 **关键**：`.env` 中 `RUN_MODE=simple` 跳过计费检查。如果报错 "Insufficient account balance"，检查此项。
 
